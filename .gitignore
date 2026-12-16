@@ -1,0 +1,19 @@
+# Build results
+bin/
+obj/
+out/
+PublishOutputs*
+
+# Visual Studio / IDE
+.vs/
+*.user
+*.suo
+*.sln.docstates
+
+# Local runtime / secrets / uploads
+.data-protection-keys/
+Uploads/
+
+# OS files
+.DS_Store
+Thumbs.db
