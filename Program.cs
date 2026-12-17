@@ -142,6 +142,8 @@ builder.Services.AddScoped<CheckerPayrollDAL>();
 builder.Services.AddScoped<CheckerPayrollBAL>();
 builder.Services.AddScoped<DdoPayrollDAL>();
 builder.Services.AddScoped<DdoPayrollBAL>();
+builder.Services.AddScoped<EmployeePayrollDAL>();
+builder.Services.AddScoped<EmployeePayrollBAL>();
 builder.Services.AddScoped<AttendanceConfigDAL>();
 builder.Services.AddScoped<AttendanceConfigBAL>();
 builder.Services.AddScoped<ISelfAttendanceRepository, SelfAttendanceRepository>();

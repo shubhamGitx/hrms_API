@@ -137,6 +137,38 @@ public sealed class DashboardRepository(PostgreSqlDataAccess dataAccess, ILogger
             logger.LogWarning(ex, "Failed to load leave balances for employee {EmployeeId}. Using fallback values.", employeeId);
         }
 
+        string salaryStatus = "Not Generated";
+        try
+        {
+            var slipDt = await dataAccess.GetDataTableAsync(@"
+                SELECT s.is_on_hold, s.payment_status, b.status AS batch_status
+                FROM payroll.t_payroll_employee_slips s
+                JOIN payroll.t_payroll_batches b ON b.batch_id = s.batch_id
+                WHERE s.employee_id = @p_employee_id
+                  AND b.status IN ('DDO_APPROVED', 'DISBURSED')
+                ORDER BY b.pay_year DESC, b.pay_month DESC, b.bill_seq DESC, s.slip_id DESC
+                LIMIT 1;",
+                parameters, cancellationToken);
+            if (slipDt.Rows.Count > 0)
+            {
+                var sr = slipDt.Rows[0];
+                bool isOnHold = sr["is_on_hold"] != DBNull.Value && Convert.ToBoolean(sr["is_on_hold"]);
+                string paymentStatus = Convert.ToString(sr["payment_status"])?.ToUpperInvariant() ?? "";
+                if (isOnHold)
+                    salaryStatus = "On Hold";
+                else if (paymentStatus == "PAID")
+                    salaryStatus = "Paid";
+                else if (paymentStatus == "FAILED")
+                    salaryStatus = "Payment Failed";
+                else
+                    salaryStatus = "Approved";
+            }
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Failed to load latest payroll slip status for employee {EmployeeId}.", employeeId);
+        }
+
         return new EmployeeDashboardStatsResponse(
             leavesAvailable,
             pendingLeaveRequests,
@@ -155,7 +187,7 @@ public sealed class DashboardRepository(PostgreSqlDataAccess dataAccess, ILogger
             "CL",
             18,
             22,
-            "Processed",
+            salaryStatus,
             2,
             1,
             1,
